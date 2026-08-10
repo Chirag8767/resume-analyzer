@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Analysis — {{ name }}{% endblock %}
+{% block content %}
+
+<section class="results-head">
+    <div class="score-stamp {{ 'score-high' if analysis.total_score >= 75 else ('score-mid' if analysis.total_score >= 50 else 'score-low') }}">
+        <span class="score-number">{{ analysis.total_score }}</span>
+        <span class="score-outof">/ 100</span>
+    </div>
+    <div class="results-head-text">
+        <p class="eyebrow">/ analysis for {{ name }} /</p>
+        <h1>{% if analysis.total_score >= 75 %}Strong resume — a few polish items below.
+            {% elif analysis.total_score >= 50 %}Solid start, some real gaps to close.
+            {% else %}Needs work before it's ATS-ready.{% endif %}</h1>
+        <a class="btn-secondary" href="{{ url_for('download_report', report_id=report_id) }}">Download report (.txt)</a>
+        <a class="btn-ghost" href="{{ url_for('index') }}">Analyze another</a>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Score breakdown</h2>
+    <div class="breakdown-list">
+        {% for item in analysis.breakdown %}
+        <div class="breakdown-row">
+            <span class="breakdown-label">{{ item.label }}</span>
+            <div class="breakdown-bar">
+                <div class="breakdown-bar-fill" style="width: {{ (item.points / item.max * 100) | round(0, 'floor') }}%"></div>
+            </div>
+            <span class="breakdown-points">{{ item.points }}/{{ item.max }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Suggestions</h2>
+    <ul class="suggestion-list">
+        {% for s in analysis.suggestions %}
+        <li>{{ s }}</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="panel panel-split">
+    <div>
+        <h2>Extracted profile</h2>
+        <dl class="profile-list">
+            <dt>Name</dt><dd>{{ name }}</dd>
+            <dt>Email</dt><dd>{{ contact.email or "not found" }}</dd>
+            <dt>Phone</dt><dd>{{ contact.phone or "not found" }}</dd>
+            <dt>LinkedIn</dt><dd>{{ contact.linkedin or "not found" }}</dd>
+            <dt>GitHub</dt><dd>{{ contact.github or "not found" }}</dd>
+            <dt>Est. experience</dt>
+            <dd>{% if experience_months %}~{{ (experience_months / 12) | round(1) }} years{% else %}not detected{% endif %}</dd>
+        </dl>
+        <div class="section-chips">
+            {% for section, found in sections_found.items() %}
+            <span class="chip {{ 'chip-yes' if found else 'chip-no' }}">{{ section }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    <div>
+        <h2>Detected skills</h2>
+        {% if skills_by_category %}
+            {% for category, skills in skills_by_category.items() %}
+            <p class="skill-category">{{ category }}</p>
+            <div class="section-chips">
+                {% for skill in skills %}
+                <span class="chip chip-skill">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">No skills from the taxonomy were detected — consider listing specific tools and technologies.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Job matches</h2>
+    {% if matches %}
+    <div class="job-list">
+        {% for job in matches %}
+        <div class="job-card">
+            <div class="job-card-head">
+                <h3>{{ job.title }}</h3>
+                <span class="job-score">{{ job.score }}%</span>
+            </div>
+            <p class="job-desc">{{ job.description }}</p>
+            <div class="breakdown-bar job-bar"><div class="breakdown-bar-fill" style="width: {{ job.score }}%"></div></div>
+            {% if job.matched_keywords %}
+            <p class="kw-label">Matched</p>
+            <div class="section-chips">
+                {% for kw in job.matched_keywords %}<span class="chip chip-yes">{{ kw }}</span>{% endfor %}
+            </div>
+            {% endif %}
+            {% if job.missing_keywords %}
+            <p class="kw-label">Missing</p>
+            <div class="section-chips">
+                {% for kw in job.missing_keywords %}<span class="chip chip-no">{{ kw }}</span>{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No close matches in the current job catalog. Add more role profiles in <code>data/jobs_seed.json</code> — see the README.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

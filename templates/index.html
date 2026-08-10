@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer — Upload{% endblock %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">/ resume review, marked up like an editor would /</p>
+    <h1>Get your resume graded<br>before a recruiter does.</h1>
+    <p class="hero-sub">
+        Upload a PDF and get a structure &amp; ATS-readiness score, the skills
+        it actually detected, and which open roles it lines up with —
+        keyword by keyword.
+    </p>
+</section>
+
+<section class="upload-card">
+    <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+        <label class="dropzone" id="dropzone" for="resume-input">
+            <input type="file" name="resume" id="resume-input" accept=".pdf" required hidden>
+            <div class="dropzone-inner">
+                <span class="dropzone-icon">⇪</span>
+                <p class="dropzone-title">Drop your resume PDF here</p>
+                <p class="dropzone-sub">or click to browse — max 5MB, text-based PDF</p>
+                <p class="dropzone-filename" id="filename-display"></p>
+            </div>
+        </label>
+        <button type="submit" class="btn-primary" id="submit-btn" disabled>Analyze Resume</button>
+    </form>
+</section>
+
+<section class="how-it-works">
+    <h2>What gets checked</h2>
+    <div class="check-grid">
+        <div class="check-item">
+            <span class="check-tag">01</span>
+            <h3>Structure &amp; contact info</h3>
+            <p>Email, phone, links, and whether standard sections (education, experience, skills) are present and labeled.</p>
+        </div>
+        <div class="check-item">
+            <span class="check-tag">02</span>
+            <h3>Bullet quality</h3>
+            <p>How many bullets lead with strong action verbs and include a measurable result.</p>
+        </div>
+        <div class="check-item">
+            <span class="check-tag">03</span>
+            <h3>Skill detection</h3>
+            <p>Tools and technologies pulled from your text against a categorized skill taxonomy — not a keyword-stuffing check.</p>
+        </div>
+        <div class="check-item">
+            <span class="check-tag">04</span>
+            <h3>Job fit</h3>
+            <p>TF-IDF similarity plus keyword overlap against a catalog of role profiles, so you see match strength, not just a match/no-match flag.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

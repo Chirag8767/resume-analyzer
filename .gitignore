@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+resume_analyzer.db
+.venv/
+venv/
+uploads/
